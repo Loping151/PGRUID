@@ -18,7 +18,7 @@ def get_current_plugin() -> Optional[str]:
     try:
         frame = frame.f_back
         while frame:
-            file_path = inspect.getframeinfo(frame).filename
+            file_path = frame.f_code.co_filename
             sep = "/plugins/" if "/plugins/" in file_path else (
                 "\\plugins\\" if "\\plugins\\" in file_path else None
             )
