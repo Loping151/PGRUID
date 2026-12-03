@@ -103,6 +103,8 @@ async def pgr_bind_msg(bot: Bot, ev: Event):
                 return await _send_text(bot, ev, f"[战双] 切换UID[{hide_uid(uid_list[0], pref)}]成功！")
             else:
                 return await _send_text(bot, ev, "[战双] 尚未绑定任何UID")
+        elif retcode == -1:
+            return await _send_text(bot, ev, "[战双] 尚未绑定任何UID")
         elif retcode == -3:
             return await _send_text(bot, ev, "[战双] 只绑定了一个UID，无需切换")
         else:
