@@ -24,13 +24,12 @@ from jinja2 import Environment, FileSystemLoader
 from ..utils.name_convert import get_body_name_by_id
 from ..pgr_config import PREFIX
 
-# 复用 xwuid 的渲染工具
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.render_utils import (
+from ..utils.render_utils import (
     PLAYWRIGHT_AVAILABLE,
     render_html,
     image_to_base64,
 )
-from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_config import WutheringWavesConfig
+from ..pgr_config.config_default import PGRConfig
 
 
 # ===== URL 资源下载 =====
@@ -142,7 +141,7 @@ def _local_b64(cache_dir: Path, url: str, save_name: str = "") -> str:
 async def draw_char_card(
     ev, uid: str, body_id: int, use_cache: bool = True
 ) -> Union[bytes, str]:
-    from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+    from ..utils.at_help import ruser_id
     user_id = ruser_id(ev)
     bot_id = ev.bot_id
 
@@ -184,7 +183,7 @@ async def draw_char_card(
     account = await pgr_api.get_account_data(uid, ck)
 
     # 用户头像
-    from plugins.XutheringWavesUID.XutheringWavesUID.utils.image import get_event_avatar, pil_to_b64
+    from ..utils.image import get_event_avatar, pil_to_b64
     avatar_img = await get_event_avatar(ev)
     head_b64 = pil_to_b64(avatar_img, quality=75) if avatar_img else ""
 
@@ -336,7 +335,7 @@ async def draw_char_card(
     context["gradeInfo"] = _get_grade_info(char.grade or "")
 
     if not PLAYWRIGHT_AVAILABLE:
-        if not WutheringWavesConfig.get_config("RemoteRenderEnable").data:
+        if not PGRConfig.get_config("RemoteRenderEnable").data:
             return "[战双] Playwright 未安装且未配置外置渲染"
 
     _TEMPLATE_DIR = Path(__file__).parent

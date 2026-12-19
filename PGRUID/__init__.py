@@ -1,7 +1,8 @@
 """PGRUID - 战双帕弥什插件"""
 import asyncio
 
-from gsuid_core.sv import Plugins
+from gsuid_core.sv import Plugins, SL
+from core_kuro.api import WavesSubscribe
 from gsuid_core.logger import logger
 from gsuid_core.server import on_core_shutdown
 
@@ -42,6 +43,9 @@ async def _flush_rows(buffer: dict, writer, label: str):
 
 
 async def _flush_activity_buffer():
+    if "XutheringWavesUID" not in SL.plugins:
+        for row in list(_group_activity_buffer.values()):
+            await WavesSubscribe.check_and_update_bot(*row)
     await _flush_rows(_group_activity_buffer, PGRGroupActivity.update_many, "群活跃度")
     await _flush_rows(_user_activity_buffer, PGRUserActivity.update_many, "用户活跃度")
 

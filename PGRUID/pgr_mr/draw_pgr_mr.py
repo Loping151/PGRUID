@@ -18,10 +18,10 @@ from ..utils.api.requests import pgr_api
 from ..utils.util import rank_fields
 from ..utils.database.models import PGRUserSettings
 
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesBind
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.image import get_event_avatar, pil_to_b64
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.render_utils import render_html, PLAYWRIGHT_AVAILABLE
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+from core_kuro.api import WavesBind
+from ..utils.image import get_event_avatar, pil_to_b64
+from ..utils.render_utils import render_html, PLAYWRIGHT_AVAILABLE
+from ..utils.at_help import ruser_id
 
 from jinja2 import Environment, FileSystemLoader
 

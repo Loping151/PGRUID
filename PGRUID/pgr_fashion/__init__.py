@@ -5,8 +5,8 @@ from gsuid_core.models import Event
 from ..pgr_config import PREFIX
 from .draw_fashion import draw_fashion_img
 
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesBind
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+from core_kuro.api import WavesBind
+from ..utils.at_help import ruser_id
 
 sv_fashion = SV("战双涂装")
 

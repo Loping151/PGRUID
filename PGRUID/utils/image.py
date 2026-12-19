@@ -1,3 +1,6 @@
+import base64
+from io import BytesIO
+from gsuid_core.utils.image.image_tools import get_event_avatar as get_event_avatar
 from pathlib import Path
 
 from PIL import Image
@@ -54,3 +57,17 @@ async def pic_download_from_url(
             logger.warning(f"[战双·图像] 转换webp失败: {e}")
 
     return img
+
+
+def pil_to_b64(img: Image.Image, quality: int = 0) -> str:
+    """将PIL图像转换为base64编码的data URL
+
+    quality=0: PNG无损（默认）
+    quality>0: WebP有损压缩（保留透明通道），推荐80
+    """
+    buffered = BytesIO()
+    if quality > 0:
+        img.save(buffered, format="WEBP", quality=quality)
+        return "data:image/webp;base64," + base64.b64encode(buffered.getvalue()).decode('utf-8')
+    img.save(buffered, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buffered.getvalue()).decode('utf-8')

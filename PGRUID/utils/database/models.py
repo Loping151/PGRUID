@@ -14,12 +14,11 @@ try:
 except ImportError:
     with_read_session = with_session
 
-# 从 xwuid 导入数据库模型
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.waves_subscribe import (  # noqa: F401
+from core_kuro.api import (  # noqa: F401
     WavesSubscribe,
 )
 
-from .auto_migrate import auto_add_missing_columns
+from core_kuro.api import auto_add_missing_columns
 
 # 公告推送期间置位, 群活跃 hook 据此跳过推送自身
 ANN_PUSH_GUARD: ContextVar[bool] = ContextVar("pgr_ann_push_guard", default=False)

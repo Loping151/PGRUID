@@ -14,10 +14,11 @@
 
 ```bash
 cd gsuid_core/gsuid_core/plugins
+git clone https://github.com/Loping151/core_kuro.git
 git clone https://github.com/Loping151/PGRUID
 ```
 
-前置依赖：需要先安装 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID)，本插件复用其请求底层、渲染引擎和数据库。
+前置依赖：[core_kuro](https://github.com/Loping151/core_kuro)。可独立于鸣潮插件使用，渲染选项在 PGRUID 中配置。
 
 登录方式：
 

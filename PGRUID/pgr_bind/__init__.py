@@ -1,18 +1,23 @@
-from typing import List, Union
+from typing import List
+
+from core_kuro.api import (
+    PGR_GAME_ID,
+    WAVES_GAME_ID,
+    WavesBind,
+    WavesUser,
+    add_cookie,
+    add_token_web,
+    page_login,
+    login_success_msg,
+    get_ck_and_devcode,
+)
 
 from gsuid_core.sv import SV
 from gsuid_core.bot import Bot
 from gsuid_core.models import Event
 
 from ..pgr_config import PREFIX
-from ..utils.util import get_hide_uid_pref, hide_uid, use_longest_keyword
-
-# 直接复用 xwuid 的数据库和登录
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesBind, WavesUser
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.constants import PGR_GAME_ID, WAVES_GAME_ID
-from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_user.deal import add_cookie
-from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_user.login_succ import login_success_msg
-from gsuid_core.sv import get_plugin_available_prefix
+from ..utils.util import hide_uid, get_hide_uid_pref, use_longest_keyword
 
 pgr_bind_uid = SV("战双绑定UID", priority=10)
 pgr_login = SV("战双登录")
@@ -33,23 +38,9 @@ async def _send_text(bot: Bot, ev: Event, msg: str):
 @pgr_login.on_command(
     ("登录", "登陆", "登入", "login", "dl"),
     block=True,
-    to_ai="""战双 (PGR) 登录的入口指令：仅发送一条引导提示消息，告诉用户去走鸣潮共用的库洛账号登录。
-
-当用户问「pgr 登录 / 战双登录 / 战双怎么登录 / 战双怎么绑定」时调用。
-这条命令不会触发账号登录流程，只是返回纯文本指引，所以可以安全代为执行。
-
-Args:
-    text: 无需参数。
-""",
 )
 async def pgr_login_msg(bot: Bot, ev: Event):
-    xw_prefix = get_plugin_available_prefix("XutheringWavesUID")
-    return await _send_text(
-        bot, ev,
-        f"[战双] 库洛账号通用，请使用【{xw_prefix}登录】进行登录\n"
-        f"登录后战双UID将自动绑定\n"
-        f"也可使用【{PREFIX}添加token xxx】直接绑定"
-    )
+    return await page_login(bot, ev)
 
 
 # ===== 绑定/切换/删除/查看 =====
@@ -147,26 +138,19 @@ async def pgr_bind_msg(bot: Bot, ev: Event):
 
 # ===== 添加/获取 Token =====
 
-def _get_ck_and_devcode(text: str, split_str: str = ",") -> tuple:
-    ck, devcode = "", ""
-    try:
-        parts = text.split(split_str, maxsplit=1)
-        ck = parts[0].strip()
-        devcode = parts[1].strip() if len(parts) > 1 else ""
-    except ValueError:
-        pass
-    return ck, devcode
 
 
-@pgr_token.on_prefix(("添加CK", "添加ck", "添加Token", "添加token", "添加TOKEN"), block=True)
+@pgr_token.on_command(("添加CK", "添加ck", "添加Token", "添加token", "添加TOKEN"), block=True)
 async def pgr_add_token(bot: Bot, ev: Event):
     at_sender = True if ev.group_id else False
     text = ev.text.strip()
+    if not text:
+        return await add_token_web(bot, ev)
 
     ck, did = "", ""
     for i in ["，", ","]:
         if i in text:
-            ck, did = _get_ck_and_devcode(text, split_str=i)
+            ck, did = get_ck_and_devcode(text, split_str=i)
             break
     if not ck:
         ck = text.strip()

@@ -2,8 +2,8 @@ from gsuid_core.sv import SV
 from gsuid_core.bot import Bot
 from gsuid_core.models import Event
 
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesBind
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+from core_kuro.api import WavesBind
+from ..utils.at_help import ruser_id
 
 from ..pgr_config import PREFIX
 from .draw_pgr_mr import draw_mr_img

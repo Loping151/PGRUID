@@ -1,30 +1,23 @@
-"""PGR 公告卡片渲染
-
-直接复用 XutheringWavesUID 的渲染函数和模板
-"""
+"""PGR 公告卡片渲染"""
 import time
 from typing import List, Union
 from datetime import datetime
 
 from gsuid_core.logger import logger
 
-from ..utils.api.requests import pgr_api
 from ..pgr_config import PREFIX
-from ..utils.path import ANN_CACHE_PATH, BAKE_PATH
-
-# 直接从 xwuid 导入渲染工具和模板
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.render_utils import (
+from ..utils.path import BAKE_PATH, ANN_CACHE_PATH
+from ..utils.image import pic_download_from_url
+from ..utils.api.requests import pgr_api
+from ..utils.render_utils import (
     PLAYWRIGHT_AVAILABLE,
+    render_html,
     get_logo_b64,
     get_footer_b64,
-    get_image_b64_with_cache,
-    render_html,
-)
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.resource.RESOURCE_PATH import (
     waves_templates,
+    get_image_b64_with_cache,
 )
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.image import pic_download_from_url
-from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_config import WutheringWavesConfig
+from ..pgr_config.config_default import PGRConfig
 
 
 def format_date(ts) -> str:
@@ -55,8 +48,8 @@ def format_post_time(post_time: str) -> int:
 
 
 async def ann_list_card() -> bytes:
-    use_html_render = WutheringWavesConfig.get_config("UseHtmlRender").data
-    if not PLAYWRIGHT_AVAILABLE and not WutheringWavesConfig.get_config("RemoteRenderEnable").data:
+    use_html_render = PGRConfig.get_config("UseHtmlRender").data
+    if not PLAYWRIGHT_AVAILABLE and not PGRConfig.get_config("RemoteRenderEnable").data:
         raise Exception("[PGRUID] Playwright 未安装且未配置外置渲染")
     if not use_html_render:
         raise Exception("[PGRUID] HTML 渲染已关闭")
@@ -156,8 +149,8 @@ async def ann_list_card() -> bytes:
 async def ann_detail_card(
     ann_id: Union[int, str], is_check_time=False
 ) -> Union[bytes, str, List[bytes]]:
-    use_html_render = WutheringWavesConfig.get_config("UseHtmlRender").data
-    if not PLAYWRIGHT_AVAILABLE and not WutheringWavesConfig.get_config("RemoteRenderEnable").data:
+    use_html_render = PGRConfig.get_config("UseHtmlRender").data
+    if not PLAYWRIGHT_AVAILABLE and not PGRConfig.get_config("RemoteRenderEnable").data:
         return "Playwright 未安装且未配置外置渲染"
     if not use_html_render:
         return "HTML 渲染已关闭"

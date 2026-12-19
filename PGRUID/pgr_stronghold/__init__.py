@@ -5,8 +5,8 @@ from gsuid_core.models import Event
 from ..pgr_config import PREFIX
 from .draw_stronghold import draw_stronghold_img
 
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesBind
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+from core_kuro.api import WavesBind
+from ..utils.at_help import ruser_id
 
 sv_stronghold = SV("战双诺曼复兴战")
 

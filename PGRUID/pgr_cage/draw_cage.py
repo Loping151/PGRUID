@@ -5,7 +5,7 @@
 import asyncio
 from pathlib import Path
 from typing import Union
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+from ..utils.at_help import ruser_id
 
 from ..utils.api.requests import pgr_api
 from ..utils.util import get_hide_uid_pref, hide_uid, rank_fields
@@ -13,13 +13,13 @@ from ..utils.image import pic_download_from_url
 from ..utils.path import ROLE_ICON_PATH, GAMEMODE_PATH
 from ..pgr_config import PREFIX
 
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.render_utils import (
+from ..utils.render_utils import (
     PLAYWRIGHT_AVAILABLE,
     render_html,
     image_to_base64,
 )
-from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_config import WutheringWavesConfig
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.image import get_event_avatar, pil_to_b64
+from ..pgr_config.config_default import PGRConfig
+from ..utils.image import get_event_avatar, pil_to_b64
 
 IMGS_PATH = Path(__file__).parent / "imgs"
 
@@ -242,7 +242,7 @@ async def draw_cage_img(ev, uid: str) -> Union[bytes, str]:
     }
 
     if not PLAYWRIGHT_AVAILABLE:
-        if not WutheringWavesConfig.get_config("RemoteRenderEnable").data:
+        if not PGRConfig.get_config("RemoteRenderEnable").data:
             return "[战双] Playwright 未安装且未配置外置渲染"
 
     from jinja2 import Environment, FileSystemLoader

@@ -1,58 +1,54 @@
-"""PGR API 请求模块
-
-直接复用 xwuid 的请求底层（代理池、重试、session 管理等），只定义 PGR 的 API 端点
-"""
+"""PGR API 请求模块"""
 import random
 from typing import Any, Dict, List, Tuple, Union, Optional
+
+from core_kuro.api import (
+    KuroApiResp,
+    kuro_api as waves_api,
+    get_base_header,
+    get_community_header,
+)
 
 from gsuid_core.logger import logger
 
 from .api import (
-    ANN_LIST_URL,
-    ANN_CONTENT_URL,
-    BBS_LIST,
-    ROLE_LIST_URL,
-    REFRESH_DATA_URL,
-    ACCOUNT_DATA_URL,
-    BASE_DATA_URL,
-    DAILY_DATA_URL,
-    HALF_YEAR_URL,
-    CURRENT_MONTH_URL,
-    ROLE_INDEX_URL,
-    CHARACTER_FASHION_URL,
-    WEAPON_FASHION_URL,
-    PRISONER_CAGE_URL,
     AREA_URL,
-    CHIP_OVERCLOCKING_URL,
-    TRANSFINITE_URL,
+    BBS_LIST,
+    ANN_LIST_URL,
+    BASE_DATA_URL,
+    HALF_YEAR_URL,
+    ROLE_LIST_URL,
+    DAILY_DATA_URL,
+    ROLE_INDEX_URL,
     STRONGHOLD_URL,
+    ANN_CONTENT_URL,
     ROLE_DETAIL_URL,
+    TRANSFINITE_URL,
+    ACCOUNT_DATA_URL,
+    REFRESH_DATA_URL,
+    CURRENT_MONTH_URL,
+    PRISONER_CAGE_URL,
+    WEAPON_FASHION_URL,
+    CHARACTER_FASHION_URL,
+    CHIP_OVERCLOCKING_URL,
 )
 from .model import (
-    PGRAccountData,
+    PGRAreaData,
     PGRBaseData,
     PGRDailyData,
-    PGRHalfYearData,
-    PGRCurrentMonthData,
-    PGRRoleIndexData,
+    PGRAccountData,
     PGRFashionData,
-    PGRWeaponFashionData,
-    PGRPrisonerCageData,
-    PGRAreaData,
-    PGRChipOverclockingData,
-    PGRTransfiniteData,
-    PGRStrongholdData,
+    PGRHalfYearData,
+    PGRRoleIndexData,
     PGRRoleDetailData,
+    PGRStrongholdData,
+    PGRTransfiniteData,
+    PGRCurrentMonthData,
+    PGRPrisonerCageData,
+    PGRWeaponFashionData,
+    PGRChipOverclockingData,
 )
 from ..constants import PGR_GAME_ID
-
-# 直接复用 xwuid 的 waves_api 实例（含 session、代理、重试等）
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.waves_api import waves_api
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.api.request_util import (
-    KuroApiResp,
-    get_base_header,
-    get_community_header,
-)
 
 
 class PGRApi:
@@ -61,7 +57,6 @@ class PGRApi:
     event_type = {"2": "资讯", "3": "公告", "1": "活动"}
 
     async def _request(self, url: str, headers: dict, data: dict) -> KuroApiResp:
-        """复用 xwuid 的请求底层"""
         return await waves_api._waves_request(url, "POST", headers, data=data)
 
     async def _resolve_server_id(self, role_id: str, server_id: Optional[str] = None) -> str:
@@ -151,7 +146,7 @@ class PGRApi:
         self, uid: str, user_id: str, bot_id: str
     ) -> Optional[str]:
         """获取并验证 PGR 用户的 token，返回有效 token 或空串"""
-        from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesUser
+        from core_kuro.api import WavesUser
 
         waves_user = await WavesUser.select_waves_user(uid, user_id, bot_id, game_id=PGR_GAME_ID)
         if not waves_user or not waves_user.cookie:
@@ -160,7 +155,7 @@ class PGRApi:
             return ""
 
         # 用 login_log 验证 token 有效性
-        data = await waves_api.login_log(uid, waves_user.cookie)
+        data = await waves_api.login_log(uid, waves_user.cookie, game_id=PGR_GAME_ID)
         if not data.success:
             await data.mark_cookie_invalid(uid, waves_user.cookie)
             return ""
@@ -180,7 +175,7 @@ class PGRApi:
 
     async def get_pgr_random_cookie(self, uid: str) -> Optional[str]:
         """随机获取一个有效的公共 PGR cookie"""
-        from plugins.XutheringWavesUID.XutheringWavesUID.utils.database.models import WavesUser
+        from core_kuro.api import WavesUser
 
         user_list = await WavesUser.get_waves_all_user()
         random.shuffle(user_list)
@@ -190,7 +185,7 @@ class PGRApi:
             if not await WavesUser.cookie_validate(user.uid):
                 continue
 
-            data = await waves_api.login_log(user.uid, user.cookie)
+            data = await waves_api.login_log(user.uid, user.cookie, game_id=PGR_GAME_ID)
             if not data.success:
                 await data.mark_cookie_invalid(user.uid, user.cookie)
                 continue

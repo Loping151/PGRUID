@@ -9,7 +9,7 @@ from typing import Dict, Union
 
 from gsuid_core.logger import logger
 from gsuid_core.models import Event
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.at_help import ruser_id
+from ..utils.at_help import ruser_id
 
 from ..utils.api.requests import pgr_api
 from ..utils.path import ROLE_ICON_PATH
@@ -17,13 +17,12 @@ from ..utils.util import get_hide_uid_pref, hide_uid, rank_fields
 from ..utils.name_convert import update_full_body
 from ..pgr_config import PREFIX
 
-# 复用 xwuid 的渲染工具
-from plugins.XutheringWavesUID.XutheringWavesUID.utils.render_utils import (
+from ..utils.render_utils import (
     PLAYWRIGHT_AVAILABLE,
     render_html,
     image_to_base64,
 )
-from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_config import WutheringWavesConfig
+from ..pgr_config.config_default import PGRConfig
 from jinja2 import Environment, FileSystemLoader
 
 # 本地素材和模板路径
@@ -99,8 +98,7 @@ async def draw_roleinfo_img(
     # 更新 full_body.json + 下载图标
     await update_full_body(role_index)
 
-    # 用户头像（和 xwuid 一致，先尝试 ev.sender.avatar）
-    from plugins.XutheringWavesUID.XutheringWavesUID.utils.image import get_event_avatar, pil_to_b64
+    from ..utils.image import get_event_avatar, pil_to_b64
     avatar_img = await get_event_avatar(ev)
     head_b64 = pil_to_b64(avatar_img, quality=75) if avatar_img else ""
 
@@ -197,7 +195,7 @@ async def draw_roleinfo_img(
     }
 
     if not PLAYWRIGHT_AVAILABLE:
-        if not WutheringWavesConfig.get_config("RemoteRenderEnable").data:
+        if not PGRConfig.get_config("RemoteRenderEnable").data:
             return "[战双] Playwright 未安装且未配置外置渲染"
 
     img = await render_html(pgr_templates, "pgr_roleinfo.html", context)
