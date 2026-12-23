@@ -18,12 +18,12 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     "UseHtmlRender": GsBoolConfig(
         "使用HTML渲染，低配机器（1c2g以下）建议不开",
         "开启后将使用HTML渲染公告卡片，关闭后将回退到PIL",
-        False,
+        True,
     ),
     "RemoteRenderEnable": GsBoolConfig(
         "外置渲染开关",
         "开启后将使用外置渲染服务进行HTML渲染，失败时自动回退到本地渲染",
-        True,
+        False,
     ),
     "RemoteRenderUrl": GsStrConfig(
         "外置渲染地址",
@@ -34,7 +34,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     "FontCssUrl": GsStrConfig(
         "外置渲染字体CSS地址",
         "用于HTML渲染的字体CSS URL，外置渲染时传递，一般保留默认即可，如果在本地，可以填http://127.0.0.1:8765/waves/fonts/fonts.css，如果有自己的登录域名：可以使用 你的登录域名根/waves/fonts/fonts.css",
-        "http://127.0.0.1:8765/waves/fonts/fonts.css",
+        "https://fonts.loli.net/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Color+Emoji&display=swap",
         secret=True,
     ),
     # ==================== 公告配置 ====================
