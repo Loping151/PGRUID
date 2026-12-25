@@ -1,9 +1,9 @@
 """PGRUID 数据库模型"""
 import time
-from typing import List, Set, Type, Optional, TypeVar
+from typing import List, Set, Type, Tuple, Optional, TypeVar
 from contextvars import ContextVar
 
-from sqlmodel import Field, select
+from sqlmodel import Field, col, func, null, or_, select
 from sqlalchemy.sql import and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from gsuid_core.server import on_core_start
@@ -20,6 +20,8 @@ from core_kuro.api import (  # noqa: F401
 
 from core_kuro.api import auto_add_missing_columns
 
+from ..constants import PGR_GAME_ID
+
 # 公告推送期间置位, 群活跃 hook 据此跳过推送自身
 ANN_PUSH_GUARD: ContextVar[bool] = ContextVar("pgr_ann_push_guard", default=False)
 
@@ -27,6 +29,18 @@ T_PGRUserSettings = TypeVar("T_PGRUserSettings", bound="PGRUserSettings")
 T_PGRServerMap = TypeVar("T_PGRServerMap", bound="PGRServerMap")
 T_PGRGroupActivity = TypeVar("T_PGRGroupActivity", bound="PGRGroupActivity")
 T_PGRUserActivity = TypeVar("T_PGRUserActivity", bound="PGRUserActivity")
+
+
+@with_read_session
+async def get_random_pgr_cookies(cls, session: AsyncSession, limit: int) -> List[Tuple[str, str]]:
+    """随机抽 limit 个有效战双账号的 (uid, cookie)"""
+    sql = select(cls.uid, cls.cookie).where(
+        or_(col(cls.status) == null(), col(cls.status) == ""),
+        col(cls.cookie) != "",
+        col(cls.game_id) == PGR_GAME_ID,
+    )
+    result = await session.execute(sql.order_by(func.random()).limit(limit))
+    return [(uid, cookie) for uid, cookie in result.all()]
 
 
 class PGRServerMap(BaseIDModel, table=True):

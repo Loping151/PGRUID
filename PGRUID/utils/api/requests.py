@@ -1,5 +1,4 @@
 """PGR API 请求模块"""
-import random
 from typing import Any, Dict, List, Tuple, Union, Optional
 
 from core_kuro.api import (
@@ -176,21 +175,18 @@ class PGRApi:
     async def get_pgr_random_cookie(self, uid: str) -> Optional[str]:
         """随机获取一个有效的公共 PGR cookie"""
         from core_kuro.api import WavesUser
+        from ..database.models import get_random_pgr_cookies
 
-        user_list = await WavesUser.get_waves_all_user()
-        random.shuffle(user_list)
-        for user in user_list:
-            if user.game_id != PGR_GAME_ID:
-                continue
-            if not await WavesUser.cookie_validate(user.uid):
+        for user_uid, cookie in await get_random_pgr_cookies(WavesUser, 50):
+            if not await WavesUser.cookie_validate(user_uid):
                 continue
 
-            data = await waves_api.login_log(user.uid, user.cookie, game_id=PGR_GAME_ID)
+            data = await waves_api.login_log(user_uid, cookie, game_id=PGR_GAME_ID)
             if not data.success:
-                await data.mark_cookie_invalid(user.uid, user.cookie)
+                await data.mark_cookie_invalid(user_uid, cookie)
                 continue
 
-            return user.cookie
+            return cookie
         return None
 
     async def get_ck_result(
